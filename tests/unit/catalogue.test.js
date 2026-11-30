@@ -36,7 +36,7 @@ describe('public catalogue', () => {
     assert.match(home, /<a class="btn btn-guides" href="\/guides\/">Read all 50 for free here<\/a>/);
     const hubHrefs = [...hub.matchAll(/href="\/guides\/([^"/]+)\//g)].map((match) => match[1]);
     assert.deepEqual([...new Set(hubHrefs)].sort(), slugs);
-    assert.equal(hubHrefs.length, 53);
+    assert.equal(hubHrefs.length, 55);
     for (const heading of [
       'Speech writing',
       'Duties and logistics',
@@ -91,7 +91,7 @@ describe('public catalogue', () => {
     const title = home.match(/<title>([^<]*)<\/title>/)[1];
     const og = home.match(/property="og:title" content="([^"]*)"/)[1];
     assert.equal(title, og);
-    assert.equal(title, 'Be the best man he’ll never forget | Best Man Backup');
+    assert.equal(title, 'Best Man Speech, Duties and Stag Kits | Best Man Backup');
     assert.ok(title.length <= 60, title.length);
     assert.match(title, /best man/i);
     const desc = home.match(/<meta name="description" content="([^"]*)"/)[1];

@@ -16,7 +16,7 @@ test.describe('Best Man Backup — desktop 1440', () => {
   test('home loads and names the brand', async ({ page }) => {
     const res = await page.goto('/');
     expect(res?.ok()).toBeTruthy();
-    await expect(page).toHaveTitle('Be the best man he’ll never forget | Best Man Backup');
+    await expect(page).toHaveTitle('Best Man Speech, Duties and Stag Kits | Best Man Backup');
     await expect(page.getByRole('link', { name: /Best Man Backup/i }).first()).toBeVisible();
   });
 
@@ -312,7 +312,7 @@ test.describe('Best Man Backup — desktop 1440', () => {
   test('home shows the delivered kit prices and keeps the free-guides phrase', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
-    const title = 'Be the best man he’ll never forget | Best Man Backup';
+    const title = 'Best Man Speech, Duties and Stag Kits | Best Man Backup';
     await expect(page).toHaveTitle(title);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /50 free best man guides/);
