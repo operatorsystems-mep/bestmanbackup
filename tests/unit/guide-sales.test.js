@@ -21,7 +21,9 @@ describe('climbing guides sell the matching kit', () => {
     assert.match(html, /kit-cta-top" aria-label="The Duties Kit"/);
     assert.match(html, /class="kit-cta kit-cta-end"/);
     assert.match(html, /data-product="duties" href="\/kits\/duties\/"/);
-    assert.equal((html.match(/href="\/cards\/"/g) || []).length, 2);
+    const article = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+    assert.equal((article.match(/href="\/cards\/"/g) || []).length, 2);
+    assert.match(html, /<footer>[\s\S]*href="\/cards\/">Free cards<\/a>/);
   });
 
   it('puts a Playbook box after the short answer and before the FAQ, plus the stag card', () => {

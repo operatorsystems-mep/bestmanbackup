@@ -196,6 +196,24 @@ describe('QA fixes', () => {
     assert.equal(pdf.headers[0].value, 'noindex, follow');
   });
 
+  it('links Free cards from every footer and publishes a 180px touch icon', () => {
+    const missing = [];
+    for (const file of files) {
+      const html = fs.readFileSync(file, 'utf8');
+      if (html.includes('href="/kits/">The collection</a>') && !html.includes('href="/cards/">Free cards</a>')) {
+        missing.push(path.relative(ROOT, file));
+      }
+      if (html.includes('rel="apple-touch-icon"') && !html.includes('href="/apple-touch-icon.png"')) {
+        missing.push(`icon ${path.relative(ROOT, file)}`);
+      }
+    }
+    assert.deepEqual(missing, []);
+    const icon = fs.readFileSync(path.join(ROOT, 'apple-touch-icon.png'));
+    assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(icon.readUInt32BE(16), 180);
+    assert.equal(icon.readUInt32BE(20), 180);
+  });
+
   it('publishes terms, refunds and contact, and links them from the footer', () => {
     for (const page of ['terms', 'refunds', 'contact']) {
       const html = fs.readFileSync(path.join(ROOT, page, 'index.html'), 'utf8');

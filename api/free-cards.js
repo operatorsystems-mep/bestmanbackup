@@ -3,7 +3,8 @@
  * GET  /api/free-cards/ — which paper size to offer this visitor.
  *
  * Signups go to the private Blob store (BLOB_READ_WRITE_TOKEN) at
- * signups/free-cards/. There is no Resend audience on this project.
+ * signups/free-cards/. Marketing consent is optional and stored on the
+ * record. This project has no mail sender, so the card is not emailed.
  */
 import crypto from 'node:crypto';
 import { put } from '@vercel/blob';
@@ -130,8 +131,8 @@ export default async function handler(req, res, deps = {}) {
     email: signup.email,
     card: signup.cardId,
     format: signup.format,
-    consent: true,
-    consentText: CONSENT_TEXT,
+    consent: signup.consent,
+    consentText: signup.consent ? CONSENT_TEXT : '',
     country: country || null,
     createdAt: new Date().toISOString(),
     source: '/cards/',

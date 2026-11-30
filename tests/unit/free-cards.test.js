@@ -87,16 +87,30 @@ describe('free cards', () => {
     }
   });
 
-  it('requires a real email and the consent line, and ignores a filled honeypot', () => {
+  it('gives the card for an email alone and treats marketing consent as optional', () => {
     const ok = validateSignup({ email: ' Friend@Example.com ', card: 'speech', format: 'phone', consent: 'yes' }, 'GB');
     assert.equal(ok.ok, true);
     assert.equal(ok.email, 'friend@example.com');
+    assert.equal(ok.consent, true);
     assert.equal(ok.file.urlPath, '/cards/speech-phone.pdf');
+    const emailOnly = validateSignup({ email: 'a@b.co', card: 'speech' }, 'GB');
+    assert.equal(emailOnly.ok, true);
+    assert.equal(emailOnly.consent, false);
+    assert.equal(emailOnly.format, 'a4');
+    assert.equal(validateSignup({ email: 'a@b.co', card: 'speech', consent: '' }, 'GB').consent, false);
     assert.equal(validateSignup({ email: 'nope', card: 'speech', consent: 'yes' }, 'GB').code, 'bad_email');
-    assert.equal(validateSignup({ email: 'a@b.co', card: 'speech', consent: '' }, 'GB').code, 'consent');
     assert.equal(validateSignup({ email: 'a@b.co', card: 'nope', consent: 'yes' }, 'GB').code, 'bad_card');
     assert.equal(validateSignup({ email: 'a@b.co', card: 'speech', consent: 'yes', company: 'spam' }, 'GB').ok, false);
-    assert.equal(CONSENT_TEXT.includes('occasional note'), true);
+    assert.equal(CONSENT_TEXT, 'Send me occasional best man tips and offers.');
+
+    const page = fs.readFileSync(path.join(ROOT, 'cards/index.html'), 'utf8');
+    const boxes = page.match(/<input type="checkbox" name="consent" value="yes">/g) || [];
+    assert.equal(boxes.length, 4);
+    assert.equal(page.includes('name="consent" value="yes" required'), false);
+    assert.equal(page.includes('name="consent" value="yes" checked'), false);
+    assert.equal((page.match(/Get my free card/g) || []).length, 4);
+    assert.equal(page.includes('Email me this card'), false);
+    assert.equal((page.match(new RegExp(CONSENT_TEXT, 'g')) || []).length, 4);
   });
 
   it('stores the signup and does not mint a paid-kit download token', async () => {
@@ -131,10 +145,38 @@ describe('free cards', () => {
     assert.match(stored[0].pathname, /^signups\/free-cards\//);
     assert.equal(stored[0].options.access, 'private');
     assert.equal(stored[0].body.email, 'qa@bestmanbackup.com');
+    assert.equal(stored[0].body.consent, true);
     assert.equal(stored[0].body.consentText, CONSENT_TEXT);
     assert.equal(verifyDownloadToken(decodeURIComponent(res.headers['set-cookie'].split('=')[1].split(';')[0]), SECRET).ok, false);
     const grant = decodeURIComponent(res.headers['set-cookie'].split('=')[1].split(';')[0]);
     assert.equal(verifyCardGrant(grant, SECRET).cardId, 'duties');
+  });
+
+  it('stores a false consent flag when the optional box is left unticked', async () => {
+    const stored = [];
+    const req = mockReq({
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        host: 'bestmanbackup.com',
+        origin: 'https://bestmanbackup.com',
+      },
+      body: JSON.stringify({ email: 'solo@bestmanbackup.com', card: 'speech', format: 'letter', company: '' }),
+    });
+    const res = mockRes();
+    await freeCards(req, res, {
+      secret: SECRET,
+      putBlob: async (pathname, body) => {
+        stored.push(JSON.parse(body));
+        return { pathname };
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(JSON.parse(res.body.toString()).downloadUrl, '/cards/speech-letter.pdf');
+    assert.equal(stored[0].consent, false);
+    assert.equal(stored[0].consentText, '');
+    assert.equal(stored[0].email, 'solo@bestmanbackup.com');
   });
 
   it('serves the PDF only when the cookie matches that card', () => {
