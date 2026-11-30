@@ -61,6 +61,7 @@
 .kit-cta-end{margin:48px 0 0}
 .kit-cta-actions{display:flex;flex-wrap:wrap;gap:12px}
 .kit-cta-small{font-size:.875rem;color:#5c564c}
+.kit-cta-small a{color:#7A5C28;font-weight:700}
 .guide-stamp{margin:14px 0 28px;font-size:.875rem;line-height:1.45;color:#5c564c}
 .guide-stamp p{margin:0}
 .guide-stamp p+p{margin-top:4px}
@@ -80,6 +81,7 @@
   .guide th,.guide td{padding:8px}
   .kit-cta .button,.free-download .button,.kit-cta-actions{width:100%}
   .kit-cta .button,.free-download .button{text-align:center}
+  .kit-cta-small a{display:inline-flex;align-items:center;min-height:44px}
   .guide table{display:block;overflow-x:auto;max-width:100%}
 }
 :root{--gold:#AD8749}
