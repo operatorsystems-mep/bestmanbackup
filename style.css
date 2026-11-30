@@ -145,6 +145,9 @@ img.sheet-preview{width:100%;max-width:100%;height:auto}
 .card-form .btn{border:0;cursor:pointer;font:inherit}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media(max-width:640px){.card-grid{grid-template-columns:1fr}}
+.hero .dek a{color:#7A5C28;text-decoration:underline;text-underline-offset:4px}
+.hero .dek a:hover{color:var(--ink)}
+.hero .dek .dek-line{display:block;margin-top:.4em;font-weight:600}
 @media print{
   header,footer,.kit-cta,.kit-note,.free-download,.toc,.guide-faq,.related,.crumbs,.guide-stamp{display:none}
   .guide.wrap{width:100%;padding:0}
