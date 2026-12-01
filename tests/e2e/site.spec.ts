@@ -22,9 +22,9 @@ test.describe('Best Man Backup — desktop 1440', () => {
 
   test('kit buy buttons use Stripe TEST links on non-production hosts; LIVE links stay in config', async ({ page }) => {
     const expectedTest: Record<string, RegExp> = {
-      duties: /buy\.stripe\.com\/test_5kQeVfanOfdkc2XemU0Fi0h/,
-      playbook: /buy\.stripe\.com\/test_5kQ14pgMc6GOc2Xa6E0Fi0i/,
-      speech: /buy\.stripe\.com\/test_8x214pgMc0iq3wrbaI0Fi0g/,
+      duties: /buy\.stripe\.com\/test_14A3cx1Ri5CK8QL6Us0Fi0l/,
+      playbook: /buy\.stripe\.com\/test_14A5kFbrSd5c3wrdiQ0Fi0m/,
+      speech: /buy\.stripe\.com\/test_28E9AVfI87KS6ID6Us0Fi0k/,
       bundle: /buy\.stripe\.com\/test_aFa7sN1Ric18gjd4Mk0Fi0j/,
     };
     const expectedLive: Record<string, RegExp> = {
