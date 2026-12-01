@@ -33,10 +33,10 @@ Files are stored in private Vercel Blob store **`bmb-paid-products`** on the `be
 
 | Kit | Blob pathname | Saved download name |
 |---|---|---|
-| Speech | `kits/v2026-11-28/speech.zip` | `Best-Man-Speech-Kit.zip` |
-| Duties | `kits/v2026-11-28/duties.zip` | `Best-Man-Duties-Kit.zip` |
-| Playbook | `kits/v2026-11-28/playbook.zip` | `Stag-and-Bachelor-Party-Playbook.zip` |
-| The Best Man Set | `kits/v2026-11-28/bundle.zip` | `The-Best-Man-Set.zip` |
+| Speech | `kits/v1.0/speech.zip` | `Best-Man-Speech-Kit.zip` |
+| Duties | `kits/v1.0/duties.zip` | `Best-Man-Duties-Kit.zip` |
+| Playbook | `kits/v1.0/playbook.zip` | `Stag-and-Bachelor-Party-Playbook.zip` |
+| The Best Man Set | `kits/v1.0/bundle.zip` | `The-Best-Man-Set.zip` |
 
 Do not merge this path change until those four zips are in the private store. Nothing in git should be named `Best-Man-Bundle.zip`.
 

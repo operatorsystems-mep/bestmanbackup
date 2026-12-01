@@ -33,7 +33,7 @@ window.BMB_CHECKOUT = Object.freeze({
       priceIdTest: 'price_1UcuNkRKrA7iXAzoBcZbNaOO',
       priceIdLive: BMB_PRICE_ID_LIVE.speech,
       description:
-        'A speech-writing guide, an editable Word workbook, a final-speech document and six large cue cards, in A4 and US Letter. You bring the stories. Digital download.',
+        'A 42-page speech guide with five complete sample speeches, 40 openers and toasts, a 60-minute emergency route, a Speech Builder and pocket-size cue cards. Phone, A4 and US Letter. Digital download.',
       checkoutUrlTest: 'https://buy.stripe.com/test_8x214pgMc0iq3wrbaI0Fi0g',
       checkoutUrlLive: 'https://buy.stripe.com/8x214p9jK0iqff9diQ0Fi04',
       kitsPath: '/kits/#speech',
@@ -49,7 +49,7 @@ window.BMB_CHECKOUT = Object.freeze({
       priceIdTest: 'price_1UcuNmRKrA7iXAzo8plO4K7b',
       priceIdLive: BMB_PRICE_ID_LIVE.duties,
       description:
-        'A duties handbook, an editable Word planner and a printable planner with 14 planning sections, plus a wedding-day sheet and four pocket carry cards, in A4 and US Letter. Digital download.',
+        'An 18-page duties guide: the countdown, the wedding morning hour by hour, 20 fixes for when it goes wrong and 15 FAQs, plus a planner, day sheet, ushers’ brief and pocket cards. Phone, A4 and US Letter. Digital download.',
       checkoutUrlTest: 'https://buy.stripe.com/test_5kQeVfanOfdkc2XemU0Fi0h',
       checkoutUrlLive: 'https://buy.stripe.com/6oU3cx2VmaX4d71gv20Fi05',
       kitsPath: '/kits/#duties',
@@ -65,7 +65,7 @@ window.BMB_CHECKOUT = Object.freeze({
       priceIdTest: 'price_1UcuNoRKrA7iXAzosSZztLsF',
       priceIdLive: BMB_PRICE_ID_LIVE.playbook,
       description:
-        'Eight stag do games, a groom quiz, challenge cards and the Stag Awards, editable in Word or printable, in UK and US editions. Digital download.',
+        'A stag do guide with five ready-made plans and group chat messages, ten games with a 20-page Games Pack, and a Money Tracker spreadsheet. UK and US editions. Digital download.',
       checkoutUrlTest: 'https://buy.stripe.com/test_5kQ14pgMc6GOc2Xa6E0Fi0i',
       checkoutUrlLive: 'https://buy.stripe.com/5kQ3cxgMce9geb52Ec0Fi06',
       kitsPath: '/kits/#playbook',
@@ -81,7 +81,7 @@ window.BMB_CHECKOUT = Object.freeze({
       priceIdTest: 'price_1UcuNqRKrA7iXAzo9Q853mBX',
       priceIdLive: BMB_PRICE_ID_LIVE.bundle,
       description:
-        'The Speech Kit, the Duties Kit and the Stag Do & Bachelor Party Playbook in one download. Worth £34.97 separately.',
+        'The Speech Kit, The Duties Kit and The Stag Playbook in one download, with a one-page plan for your year as best man. Worth £34.97 separately.',
       checkoutUrlTest: 'https://buy.stripe.com/test_aFa7sN1Ric18gjd4Mk0Fi0j',
       checkoutUrlLive: 'https://buy.stripe.com/dRmbJ3brSe9g7MHbaI0Fi03',
       kitsPath: '/kits/#bundle',

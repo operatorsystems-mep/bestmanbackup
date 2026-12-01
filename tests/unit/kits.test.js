@@ -6,10 +6,10 @@ import { KITS, PRICE_ID_LIVE, PRICE_ID_LIVE_PREVIOUS, getKit } from '../../lib/k
 describe('kit blob pathnames', () => {
   it('maps every kit to the 28 Nov 2026 Blob pathname and keeps the Set download name', () => {
     const expected = {
-      speech: ['kits/v2026-11-28/speech.zip', 'Best-Man-Speech-Kit.zip'],
-      duties: ['kits/v2026-11-28/duties.zip', 'Best-Man-Duties-Kit.zip'],
-      playbook: ['kits/v2026-11-28/playbook.zip', 'Stag-and-Bachelor-Party-Playbook.zip'],
-      bundle: ['kits/v2026-11-28/bundle.zip', 'The-Best-Man-Set.zip'],
+      speech: ['kits/v1.0/speech.zip', 'Best-Man-Speech-Kit.zip'],
+      duties: ['kits/v1.0/duties.zip', 'Best-Man-Duties-Kit.zip'],
+      playbook: ['kits/v1.0/playbook.zip', 'Stag-and-Bachelor-Party-Playbook.zip'],
+      bundle: ['kits/v1.0/bundle.zip', 'The-Best-Man-Set.zip'],
     };
     for (const kit of Object.values(KITS)) {
       assert.deepEqual([kit.blobPath, kit.downloadName], expected[kit.id]);
