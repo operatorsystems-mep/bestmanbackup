@@ -44,7 +44,11 @@ Flow: `/thank-you/` → `/api/fulfillment` (paid + matching price ID) → short-
 
 ## Free cards
 
-`/cards/` asks for an email address. An optional, unticked box records consent for occasional tips and offers; the download does not depend on it. Signups go to the private Blob store at `signups/free-cards/` (the same `BLOB_READ_WRITE_TOKEN` as the kits), with the consent flag on the record. The project has no mail sender, so the card downloads on the page. UK visitors default to A4. US visitors default to US Letter. The bachelor party card defaults to US Letter, and US visitors see it before the stag card. Phone size is always offered. A short-lived cookie from that form is what `/api/card-file` checks, so guessing a PDF address sends you back to the form.
+`/cards/` asks for an email address. An optional, unticked box records consent for occasional tips and offers; the download does not depend on it. Signups go to the private Blob store at `signups/free-cards/` (the same `BLOB_READ_WRITE_TOKEN` as the kits), with the consent flag and caller `source` on the record. If `RESEND_API_KEY` is set, the card link is emailed from `bestmanbackup.com`; if the key is unset, the card still downloads on the page. US visitors, and anyone who cannot be placed, default to US Letter. UK visitors default to A4. The bachelor party card defaults to US Letter, and US/default visitors see it before the stag card. Phone size is always offered. A short-lived cookie from that form is what `/api/card-file` checks, so guessing a PDF address sends you back to the form.
+
+## US-first default and UK toggle
+
+The public site defaults to US English, USD prices, bachelor party wording and US Letter. A small US / UK toggle in the header stores `bmb_region` and switches UK buyers to GBP labels, A4 and stag wording. Existing GBP Stripe Payment Links stay in `assets/checkout-config.js`. USD Payment Links can be dropped into `checkoutUrlTestUSD` / `checkoutUrlLiveUSD` when they exist; until then checkout keeps using the GBP links.
 
 ## Free printable PDFs
 

@@ -25,9 +25,9 @@ describe('version 1.0 site', () => {
     for (const [id, p] of Object.entries(PRICE)) assert.equal(KITS[id].priceValue, Number(p), id);
     for (const id of Object.keys(PRICE)) {
       const page = read(PAGES[id]);
-      assert.ok(page.includes(`£${PRICE[id]}`), `${id} shows its price`);
+      assert.ok(page.includes(`$${PRICE[id]}`), `${id} shows its USD price`);
       assert.ok(page.includes(`data-product="${id}"`), `${id} has a buy button`);
-      assert.ok(page.includes('"priceCurrency": "GBP"') && page.includes(`"price": "${PRICE[id]}"`), `${id} has Product data`);
+      assert.ok(page.includes('"priceCurrency": "USD"') && page.includes(`"price": "${PRICE[id]}"`), `${id} has Product data`);
       assert.ok(page.includes('/assets/checkout.js'), `${id} loads checkout`);
       assert.ok(page.includes('class="buybar"'), `${id} has the mobile buy bar`);
     }
@@ -49,6 +49,9 @@ describe('version 1.0 site', () => {
       assert.ok(s.includes('<header class="site">'), `${f} header`);
       assert.ok(s.includes('<footer class="site">'), `${f} footer`);
       assert.ok(s.includes('/v1.css'), `${f} v1.css`);
+      assert.ok(s.includes('lang="en-US"'), `${f} lang`);
+      assert.ok(s.includes('/assets/region.js'), `${f} region script`);
+      assert.ok(s.includes('data-region-toggle'), `${f} US/UK toggle`);
       assert.equal(s.includes('free-badge'), false, `${f} free badge`);
     }
   });
@@ -59,6 +62,21 @@ describe('version 1.0 site', () => {
     const sitemap = read('sitemap.xml');
     for (const e of slugs) assert.ok(sitemap.includes(`/guides/${e.name}/`), e.name);
     for (const p of ['/free/', '/gift/', '/kits/speech/']) assert.ok(sitemap.includes(`https://bestmanbackup.com${p}`), p);
+  });
+
+  it('defaults the storefront to US English, bachelor party wording and a UK toggle', () => {
+    const home = read('index.html');
+    assert.ok(home.includes('lang="en-US"'));
+    assert.ok(home.includes('og:locale" content="en_US"'));
+    assert.ok(home.includes('bachelor party'));
+    assert.equal(home.includes('Written for UK weddings'), false);
+    assert.ok(home.includes('data-region-toggle'));
+    assert.ok(home.includes('$19.99'));
+    const config = read('assets/checkout-config.js');
+    assert.ok(config.includes("priceUSD: '$14.99'"));
+    assert.ok(config.includes("priceGBP: '£14.99'"));
+    assert.ok(config.includes("checkoutUrlLiveUSD: ''"));
+    assert.ok(config.includes('https://buy.stripe.com/8x214p9jK0iqff9diQ0Fi04'));
   });
 
   it('offers three free samples, with files, through the existing signup', () => {

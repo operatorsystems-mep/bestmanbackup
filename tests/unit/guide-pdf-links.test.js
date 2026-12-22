@@ -52,10 +52,10 @@ describe('guide checklist PDF buy links', () => {
         'https://buy.stripe.com/dRmbJ3brSe9g7MHbaI0Fi03',
       ],
     );
-    assert.equal(checkout.speech.price, '£14.99');
-    assert.equal(checkout.duties.price, '£9.99');
-    assert.equal(checkout.playbook.price, '£9.99');
-    assert.equal(checkout.bundle.price, '£19.99');
+    assert.equal(checkout.speech.price, '$14.99');
+    assert.equal(checkout.duties.price, '$9.99');
+    assert.equal(checkout.playbook.price, '$9.99');
+    assert.equal(checkout.bundle.price, '$19.99');
   });
 
   it('puts all four live Stripe links on every guide PDF and drops /kits/ buy links', () => {

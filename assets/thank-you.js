@@ -11,13 +11,13 @@
     speech: {
       id: 'speech',
       name: 'The Speech Kit',
-      price: '£14.99',
+      price: '$14.99',
       contents: [
         'A speech-writing guide',
         'An editable Word workbook',
         'A final-speech document',
         'Six large cue cards',
-        'A4 and US Letter',
+        'US Letter and A4',
       ],
       steps: [
         {
@@ -40,14 +40,14 @@
     duties: {
       id: 'duties',
       name: 'The Duties Kit',
-      price: '£9.99',
+      price: '$9.99',
       contents: [
         'A duties handbook',
         'An editable Word planner',
         'A printable planner with 14 planning sections',
         'A wedding-day sheet',
         'Four pocket carry cards',
-        'A4 and US Letter',
+        'US Letter and A4',
       ],
       steps: [
         {
@@ -69,41 +69,41 @@
     },
     playbook: {
       id: 'playbook',
-      name: 'The Stag Playbook',
-      price: '£9.99',
+      name: 'The Bachelor Party Playbook',
+      price: '$9.99',
       contents: [
-        'Eight stag do games',
+        'Ten bachelor party games',
         'A groom quiz',
-        'Challenge cards and the Stag Awards',
+        'Challenge cards and awards',
         'Editable in Word or printable',
-        'UK and US editions',
+        'US Letter and A4 editions',
       ],
       steps: [
         {
-          title: 'How to plan a stag do',
+          title: 'How to plan a bachelor party',
           href: '/guides/how-to-plan-a-stag-do/',
-          blurb: 'Set the shape of the night before you open the games pack.',
+          blurb: 'Set the shape of the weekend before you open the games pack.',
         },
         {
-          title: 'Stag do games',
+          title: 'Bachelor party games',
           href: '/guides/stag-do-games/',
           blurb: 'Match the free guide ideas to the Playbook games.',
         },
         {
-          title: 'Stag do budget',
+          title: 'Bachelor party budget',
           href: '/guides/stag-do-budget/',
-          blurb: 'The Stag Playbook money tracker logs costs and guest payments; this guide helps you plan.',
+          blurb: 'The Bachelor Party Playbook money tracker logs costs and guest payments; this guide helps you plan.',
         },
       ],
     },
     bundle: {
       id: 'bundle',
       name: 'The Best Man Set',
-      price: '£19.99',
+      price: '$19.99',
       contents: [
         'The Speech Kit',
         'The Duties Kit',
-        'The Stag Playbook',
+        'The Bachelor Party Playbook',
       ],
       steps: [
         {
@@ -112,9 +112,9 @@
           blurb: 'Start with the role, then open Start Here in the Set.',
         },
         {
-          title: 'How to plan a stag do',
+          title: 'How to plan a bachelor party',
           href: '/guides/how-to-plan-a-stag-do/',
-          blurb: 'Plan the night alongside the party kit files.',
+          blurb: 'Plan the weekend alongside the party kit files.',
         },
         {
           title: 'How to write a best man speech',
@@ -262,7 +262,10 @@
         const liveHost =
           location.hostname === 'bestmanbackup.com' || location.hostname === 'www.bestmanbackup.com';
         const product = window.BMB_CHECKOUT.products.bundle;
-        const url = (liveHost ? product.checkoutUrlLive : product.checkoutUrlTest || '').trim();
+        const uk = window.BMB_REGION && window.BMB_REGION.isUK && window.BMB_REGION.isUK();
+        const usd = (liveHost ? product.checkoutUrlLiveUSD : product.checkoutUrlTestUSD || '').trim();
+        const gbp = (liveHost ? product.checkoutUrlLive : product.checkoutUrlTest || '').trim();
+        const url = !uk && usd ? usd : gbp;
         bundleBtn.href = url || product.kitsPath;
       }
     }

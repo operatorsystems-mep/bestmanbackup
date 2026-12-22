@@ -20,17 +20,21 @@ ABOUT = (
     "an independent site for best men only.</p>"
 )
 SMALL = (
-    "The Best Man Set: The Speech Kit, The Duties Kit and The Stag Playbook. "
-    "Worth £34.97 separately, save £14.98."
+    "The Best Man Set: The Speech Kit, The Duties Kit and The Bachelor Party Playbook. "
+    'Worth <span data-worth>$34.97</span> separately, save <span data-save>$14.98</span>.'
 )
 
 LINES = {
-    "speech": "The Speech Kit: a speech-writing guide, an editable Word workbook, a final-speech document and six large cue cards, in A4 and US Letter. You bring the stories.",
-    "duties": "The Duties Kit: a duties handbook, a planner you can edit in Word or print, a wedding-day sheet and four pocket carry cards, in A4 and US Letter.",
-    "playbook": "The Stag Playbook: eight games, a groom quiz, challenge cards and the Stag Awards, plus a party planner and a money tracker for costs and guest payments. UK and US editions.",
+    "speech": "The Speech Kit: a speech-writing guide, an editable Word workbook, a final-speech document and six large cue cards, in US Letter and A4. You bring the stories.",
+    "duties": "The Duties Kit: a duties handbook, a planner you can edit in Word or print, a wedding-day sheet and four pocket carry cards, in US Letter and A4.",
+    "playbook": "The Bachelor Party Playbook: ten games, a groom quiz, challenge cards and awards, plus a party planner and a money tracker for costs and guest payments. US Letter and A4 editions.",
 }
-NAMES = {"speech": "The Speech Kit", "duties": "The Duties Kit", "playbook": "The Stag Playbook"}
-PRICES = {"speech": "£14.99", "duties": "£9.99", "playbook": "£9.99"}
+NAMES = {"speech": "The Speech Kit", "duties": "The Duties Kit", "playbook": "The Bachelor Party Playbook"}
+PRICES = {
+    "speech": '<span data-price="speech">$14.99</span>',
+    "duties": '<span data-price="duties">$9.99</span>',
+    "playbook": '<span data-price="playbook">$9.99</span>',
+}
 PATHS = {"speech": "/kits/speech/", "duties": "/kits/duties/", "playbook": "/kits/playbook/"}
 
 SPEECH = {
@@ -324,7 +328,7 @@ REPLACEMENTS = [
     ),
     (
         'the <a href="/kits/">Best Man Bundle</a> (£19.99) includes the Duties Kit, the Stag Do &amp; Bachelor Party Playbook and the Speech Kit, worth £34.97 separately.',
-        "The Best Man Set (£19.99) includes The Duties Kit, The Stag Playbook and The Speech Kit, worth £34.97 separately.",
+        "The Best Man Set ($19.99) includes The Duties Kit, The Bachelor Party Playbook and The Speech Kit, worth $34.97 separately.",
     ),
     (
         "or the <a href=\"/kits/#duties\">Best Man Duties Kit</a> has planner sections for the stag do budget, supplier bookings and guest payments (you do the sums; nothing calculates automatically).",
@@ -481,7 +485,7 @@ def end_cta(kit: str) -> str:
         f"<p>{LINES[kit]}</p>"
         '<p class="kit-cta-actions">'
         f'<a class="button" data-product="{kit}" href="{PATHS[kit]}">Get {NAMES[kit]} · {PRICES[kit]}</a> '
-        '<a class="button secondary" data-product="bundle" href="/kits/bundle/">Get all three · The Best Man Set · £19.99</a>'
+        '<a class="button secondary" data-product="bundle" href="/kits/bundle/">Get all three · The Best Man Set · <span data-price="bundle">$19.99</span></a>'
         "</p>"
         f'<p class="kit-cta-small">{SMALL}</p>'
         f"{TRUST}</aside>"
@@ -502,8 +506,9 @@ def normalise_names(html: str) -> str:
     html = html.replace("See the Best Man Duties Kit", "See The Duties Kit")
     html = html.replace("Best Man Speech Kit", "The Speech Kit")
     html = html.replace("Best Man Duties Kit", "The Duties Kit")
-    html = html.replace("Stag Do &amp; Bachelor Party Playbook", "The Stag Playbook")
-    html = html.replace("Stag Do & Bachelor Party Playbook", "The Stag Playbook")
+    html = html.replace("Stag Do &amp; Bachelor Party Playbook", "The Bachelor Party Playbook")
+    html = html.replace("Stag Do & Bachelor Party Playbook", "The Bachelor Party Playbook")
+    html = html.replace("The Stag Playbook", "The Bachelor Party Playbook")
     html = html.replace("Best Man Bundle", "The Best Man Set")
     html = html.replace("The The ", "The ")
     html = html.replace("the The ", "the ")

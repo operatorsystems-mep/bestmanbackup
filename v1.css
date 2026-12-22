@@ -18,6 +18,15 @@ header.site nav a{text-decoration:none}
 header.site nav a:hover{text-decoration:underline}
 header.site .navbtn{background:var(--ink);color:var(--paper);padding:.62rem 1.05rem;font-weight:700;text-decoration:none!important}
 @media (max-width:760px){header.site .in{height:62px}header.site .brand img{width:118px}header.site nav{gap:.9rem;font-size:.86rem}header.site nav .hide-m{display:none}header.site .navbtn{padding:.5rem .75rem}}
+.region-toggle{display:inline-flex;border:1px solid var(--edge);background:#fff}
+.region-toggle button{appearance:none;border:0;background:transparent;color:var(--ink);font:700 .78rem Sans,Arial,sans-serif;letter-spacing:.04em;padding:.38rem .55rem;cursor:pointer}
+.region-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.why4{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:2rem}
+.why4 article{background:#fff;border:1px solid var(--edge);padding:1.3rem 1.4rem}
+.why4 h3{margin:0 0 .5rem;font-size:1.25rem}
+.why4 p{margin:0;color:var(--slate)}
+@media (max-width:860px){.why4{grid-template-columns:1fr}}
+.cta-note{font-size:.88rem;color:var(--slate);margin:.55rem 0 0}
 
 /* Buttons */
 .btn,.button{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:.95rem 1.5rem;font-weight:700;border:2px solid var(--ink);line-height:1.2;transition:transform .12s ease}

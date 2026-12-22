@@ -16,7 +16,7 @@ test.describe('Best Man Backup — desktop 1440', () => {
   test('home loads and names the brand', async ({ page }) => {
     const res = await page.goto('/');
     expect(res?.ok()).toBeTruthy();
-    await expect(page).toHaveTitle('Best Man Speech, Duties and Stag Kits | Best Man Backup');
+    await expect(page).toHaveTitle('Best Man Speech, Duties and Bachelor Party Kits | Best Man Backup');
     await expect(page.getByRole('link', { name: /Best Man Backup/i }).first()).toBeVisible();
   });
 
@@ -34,10 +34,10 @@ test.describe('Best Man Backup — desktop 1440', () => {
       bundle: /buy\.stripe\.com\/dRmbJ3brSe9g7MHbaI0Fi03/,
     };
     const prices: Record<string, string> = {
-      speech: '£14.99',
-      duties: '£9.99',
-      playbook: '£9.99',
-      bundle: '£19.99',
+      speech: '$14.99',
+      duties: '$9.99',
+      playbook: '$9.99',
+      bundle: '$19.99',
     };
 
     await page.goto('/kits/speech/');
@@ -55,10 +55,10 @@ test.describe('Best Man Backup — desktop 1440', () => {
     for (const product of Object.keys(expectedTest)) {
       await page.goto(`/kits/${product}/`);
       await page.waitForFunction(() => !!(window as unknown as { BMB_CHECKOUT?: unknown }).BMB_CHECKOUT);
-      const link = page.locator(`a.btn[data-product="${product}"]`);
+      const link = page.locator(`a.btn[data-product="${product}"]`).first();
       await expect(link, `missing buy button for ${product}`).toBeVisible();
       await expect(link).toContainText(prices[product]);
-      await expect(page.locator('.price')).toHaveText(prices[product]);
+      await expect(page.locator('.kitoffer .price')).toHaveText(prices[product]);
       const href = await link.getAttribute('href');
       expect(href, `${product} href`).toMatch(expectedTest[product]);
       expect(href || '').not.toMatch(/etsy\.com/i);
@@ -71,23 +71,23 @@ test.describe('Best Man Backup — desktop 1440', () => {
   test('kits page lists every product with a price and no pending checkout wording', async ({ page }) => {
     const res = await page.goto('/kits/');
     expect(res?.ok()).toBeTruthy();
-    await expect(page.locator('#speech')).toContainText('The Speech Kit');
-    await expect(page.locator('#speech')).toContainText('£14.99');
-    await expect(page.locator('#duties')).toContainText('The Duties Kit');
-    await expect(page.locator('#duties')).toContainText('£9.99');
-    await expect(page.locator('#playbook')).toContainText('The Stag Playbook');
-    await expect(page.locator('#playbook')).toContainText('£9.99');
-    await expect(page.locator('#bundle')).toContainText('The Best Man Set');
-    await expect(page.locator('#bundle')).toContainText('£19.99');
-    await expect(page.locator('.grid .tile').first()).toHaveAttribute('id', 'bundle');
-    await expect(page.locator('#bundle')).toContainText('Best value');
-    await expect(page.locator('#bundle')).toContainText('Worth £34.97 · Save £14.98');
+    await expect(page.locator('a.kitcard[href="/kits/speech/"]')).toContainText('The Speech Kit');
+    await expect(page.locator('a.kitcard[href="/kits/speech/"]')).toContainText('$14.99');
+    await expect(page.locator('a.kitcard[href="/kits/duties/"]')).toContainText('The Duties Kit');
+    await expect(page.locator('a.kitcard[href="/kits/duties/"]')).toContainText('$9.99');
+    await expect(page.locator('a.kitcard[href="/kits/playbook/"]')).toContainText('The Bachelor Party Playbook');
+    await expect(page.locator('a.kitcard[href="/kits/playbook/"]')).toContainText('$9.99');
+    await expect(page.locator('.setfeat')).toContainText('The Complete Best Man Set');
+    await expect(page.locator('.setfeat')).toContainText('$19.99');
+    await expect(page.locator('.setfeat')).toContainText('Best value');
+    await expect(page.locator('.setfeat')).toContainText('Worth $34.97 separately. Save $14.98.');
     await expect(page.locator('body')).not.toContainText('Stag & Bachelor Party Kit');
     await expect(page.locator('body')).not.toContainText(/Checkout opening shortly/i);
+    await page.goto('/kits/speech/');
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(schema.join('\n')).toMatch(/"@type":\s*"Product"/);
     expect(schema.join('\n')).toMatch(/"price":\s*"14\.99"/);
-    expect(schema.join('\n')).toMatch(/"price":\s*"9\.99"/);
+    expect(schema.join('\n')).toMatch(/"priceCurrency":\s*"USD"/);
   });
 
   test('thank-you page is present and noindex; paid files are not linked as static URLs', async ({ page, request }) => {
@@ -168,7 +168,7 @@ test.describe('Best Man Backup — desktop 1440', () => {
     await expect(page.locator('#ty-product')).toHaveText('The Best Man Set');
     await expect(page.locator('#ty-contents')).toContainText(/Duties Kit/i);
     await expect(page.locator('#ty-share')).toBeVisible();
-    await expect(page.locator('#ty-share')).toContainText(/groom or ushers/i);
+    await expect(page.locator('#ty-share')).toContainText(/groom or groomsmen/i);
     await expect(page.locator('#ty-upsell')).toBeHidden();
   });
 
@@ -192,7 +192,7 @@ test.describe('Best Man Backup — desktop 1440', () => {
     await expect(page.locator('#ty-download')).toBeHidden();
     await expect(page.locator('#ty-error-actions')).toContainText(/hello@bestmanbackup\.com/i);
     await expect(page.locator('#ty-tagline')).toHaveText("You’ve got his back. We’ve got yours.");
-    await expect(page.locator('header nav').getByRole('link', { name: 'Shop the kits' })).toBeVisible();
+    await expect(page.locator('header nav').getByRole('link', { name: 'Kits' })).toBeVisible();
     await expect(page.locator('footer p')).toContainText(/got his back/i);
   });
 
@@ -227,7 +227,8 @@ test.describe('Best Man Backup — desktop 1440', () => {
       expect(pdfRes.headers()['content-type'] || '').toMatch(/pdf/i);
       const letterLinks = page.locator(`a[href="/downloads/letter/${slug}-checklist.pdf"]`);
       await expect(letterLinks, `${slug} letter`).toHaveCount(2);
-      await expect(letterLinks.first()).toHaveText('US Letter');
+      await expect(letterLinks.first()).toHaveText('Get the free US Letter checklist (PDF)');
+      await expect(pdfLinks.first()).toHaveText('A4');
       const letterRes = await request.get(`/downloads/letter/${slug}-checklist.pdf`);
       expect(letterRes.ok(), `${slug} letter pdf`).toBeTruthy();
 
@@ -312,24 +313,25 @@ test.describe('Best Man Backup — desktop 1440', () => {
   test('home shows the delivered kit prices and keeps the free-guides phrase', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
-    const title = 'Best Man Speech, Duties and Stag Kits | Best Man Backup';
+    const title = 'Best Man Speech, Duties and Bachelor Party Kits | Best Man Backup';
     await expect(page).toHaveTitle(title);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /50 free best man guides/);
-    await expect(page.locator('#speech')).toContainText('£14.99');
-    await expect(page.locator('#duties')).toContainText('£9.99');
-    await expect(page.locator('#playbook')).toContainText('£9.99');
-    await expect(page.locator('#bundle')).toContainText('£19.99');
-    await expect(page.locator('.grid .tile').first()).toHaveAttribute('id', 'bundle');
-    await expect(page.locator('#bundle')).toContainText('Best value');
-    await expect(page.locator('#bundle')).toContainText('Worth £34.97 · Save £14.98');
-    await expect(page.locator('#speech')).toHaveAttribute('href', '/kits/speech/');
-    await expect(page.locator('a[data-product]')).toHaveCount(0);
-    const kits = page.locator('header nav').getByRole('link', { name: 'Shop the kits' });
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /bachelor party/);
+    await expect(page.locator('a.kitcard[href="/kits/speech/"]')).toContainText('$14.99');
+    await expect(page.locator('a.kitcard[href="/kits/duties/"]')).toContainText('$9.99');
+    await expect(page.locator('a.kitcard[href="/kits/playbook/"]')).toContainText('$9.99');
+    await expect(page.locator('.setfeat')).toContainText('$19.99');
+    await expect(page.locator('.setfeat')).toContainText('Best value');
+    await expect(page.locator('.setfeat')).toContainText('Worth $34.97 separately. Save $14.98.');
+    await expect(page.locator('a.kitcard[href="/kits/speech/"]')).toHaveAttribute('href', '/kits/speech/');
+    await expect(page.locator('a[data-product]')).toHaveCount(2);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+    await expect(page.locator('[data-region-toggle]')).toBeVisible();
+    const kits = page.locator('header nav').getByRole('link', { name: 'Kits' });
     await expect(kits).toBeVisible();
     const box = await kits.boundingBox();
-    expect(box?.width || 0).toBeGreaterThan(40);
-    expect(box?.height || 0).toBeGreaterThan(20);
+    expect(box?.width || 0).toBeGreaterThan(20);
+    expect(box?.height || 0).toBeGreaterThan(16);
   });
 
   test('guide buy buttons use test checkout and the inline link stays on the kit page', async ({ page }) => {
@@ -363,7 +365,7 @@ test.describe('Best Man Backup — desktop 1440', () => {
     await page.locator('#q').fill('');
     await expect(page.locator('#entries .guide-cat:visible')).toHaveCount(5);
     await expect(page.locator('.start-here a')).toHaveCount(3);
-    await expect(page.locator('a[href="/kits/speech/"] [data-price="speech"]')).toHaveText('£14.99');
+    await expect(page.locator('a[href="/kits/speech/"] [data-price="speech"]')).toHaveText('$14.99');
     await expect(page.locator('.kit-band:visible')).toHaveCount(3);
     await page.locator('#q').fill('zzz');
     await expect(page.locator('#none')).toBeVisible();
@@ -394,7 +396,8 @@ test.describe('Best Man Backup — desktop 1440', () => {
     await page.goto('/cards/');
     await expect(page.locator('form[data-card]')).toHaveCount(4);
     await expect(page.locator('form[data-card="bachelor"] input[value="letter"]')).toBeChecked();
-    await expect(page.locator('form[data-card="speech"] input[value="a4"]')).toBeChecked();
+    await expect(page.locator('form[data-card="speech"] input[value="letter"]')).toBeChecked();
+    await expect(page.locator('[data-card-grid] form[data-card]').nth(2)).toHaveAttribute('data-card', 'bachelor');
     await expect(page.locator('form[data-card="stag"]')).toBeVisible();
     await expect(page.locator('body')).toContainText('hello@bestmanbackup.com');
   });
@@ -432,11 +435,11 @@ test.describe('Best Man Backup — mobile 390', () => {
     const paths = ['/', '/kits/', '/kits/speech/', '/kits/bundle/', '/checklist/', '/cards/', '/guides/', '/guides/how-to-write-a-best-man-speech/', '/guides/what-does-the-best-man-pay-for/'];
     for (const path of paths) {
       await page.goto(path);
-      const shop = page.locator('header nav').getByRole('link', { name: 'Shop the kits' });
-      const guides = page.locator('header nav').getByRole('link', { name: 'Free guides' });
+      const shop = page.locator('header nav').getByRole('link', { name: 'Kits' });
+      const guides = page.locator('header nav').getByRole('link', { name: 'Guides' });
       await expect(shop).toBeVisible();
       await expect(guides).toBeVisible();
-      await expect(page.locator('header nav a.wide')).toBeVisible();
+      await expect(page.locator('header nav a.navbtn')).toBeVisible();
       const box = await shop.boundingBox();
       expect(box, path).toBeTruthy();
       expect(box!.x, path).toBeGreaterThanOrEqual(0);
@@ -460,9 +463,9 @@ test.describe('Best Man Backup — mobile 390', () => {
   test('privacy and the 404 use the pocket-card header', async ({ page }) => {
     for (const path of ['/privacy/', '/guides/this-page-does-not-exist/']) {
       await page.goto(path);
-      const shop = page.locator('header nav').getByRole('link', { name: 'Shop the kits' });
+      const shop = page.locator('header nav').getByRole('link', { name: 'Kits' });
       await expect(shop).toBeVisible();
-      await expect(page.locator('header nav a.wide')).toBeVisible();
+      await expect(page.locator('header nav a.navbtn')).toBeVisible();
       await expect(page.locator('footer p')).toContainText(/got his back/i);
       const widths = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
@@ -474,11 +477,11 @@ test.describe('Best Man Backup — mobile 390', () => {
 
   test('buy buttons sit above the fold on a phone', async ({ page }) => {
     await page.goto('/kits/speech/');
-    const buy = page.locator('a.btn[data-product="speech"]');
+    const buy = page.locator('.buybar a.btn[data-product="speech"]');
     await expect(buy).toBeVisible();
     const buyBox = await buy.boundingBox();
     expect(buyBox!.y + buyBox!.height).toBeLessThanOrEqual(844);
-    await expect(page.locator('.trust').first()).toContainText('Secure Stripe checkout');
+    await expect(page.locator('.trustline').first()).toContainText('Secure Stripe checkout');
 
     await page.goto('/guides/stag-do-games/');
     const cta = page.locator('.kit-cta-top a.button');
