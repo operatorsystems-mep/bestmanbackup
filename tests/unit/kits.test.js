@@ -69,7 +69,10 @@ describe('kit blob pathnames', () => {
     assert.equal(getKit('duties').priceValue, 9.99);
     assert.equal(getKit('playbook').priceValue, 9.99);
     assert.equal(getKit('bundle').priceValue, 19.99);
-    assert.equal(getKit('playbook').name, 'Stag Do & Bachelor Party Playbook');
+    assert.equal(getKit('playbook').name, 'Bachelor Party Playbook');
+    assert.equal(getKit('playbook').nameUK, 'Stag Do & Bachelor Party Playbook');
+    assert.equal(getKit('speech').priceValueUSD, 14.99);
+    assert.equal(getKit('bundle').currencyUSD, 'usd');
   });
 });
 

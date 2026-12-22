@@ -4,7 +4,8 @@
  *
  * Signups go to the private Blob store (BLOB_READ_WRITE_TOKEN) at
  * signups/free-cards/. Marketing consent is optional and stored on the
- * record. This project has no mail sender, so the card is not emailed.
+ * record. When RESEND_API_KEY is set, the card link is emailed; if the key
+ * is unset or the send fails, the on-page download still works.
  */
 import crypto from 'node:crypto';
 import { put } from '@vercel/blob';
@@ -14,9 +15,11 @@ import {
   cardCookieHeader,
   countryFromHeaders,
   createCardGrant,
+  normalizeSource,
   regionPayload,
   validateSignup,
 } from '../lib/free-cards.mjs';
+import { sendCardEmail } from '../lib/resend.mjs';
 
 function json(res, status, payload, extraHeaders = {}) {
   res.statusCode = status;
@@ -135,7 +138,7 @@ export default async function handler(req, res, deps = {}) {
     consentText: signup.consent ? CONSENT_TEXT : '',
     country: country || null,
     createdAt: new Date().toISOString(),
-    source: '/cards/',
+    source: normalizeSource(input?.source),
   };
 
   try {
@@ -143,6 +146,21 @@ export default async function handler(req, res, deps = {}) {
   } catch (err) {
     console.error('free card signup failed', err?.code || 'error');
     return json(res, 503, { ok: false, code: 'misconfigured', message: MESSAGES.misconfigured });
+  }
+
+  const sendEmail = deps.sendCardEmail || sendCardEmail;
+  try {
+    await sendEmail(
+      {
+        email: signup.email,
+        cardName: signup.file.card.name,
+        downloadUrl: signup.file.urlPath,
+        downloadName: signup.file.downloadName,
+      },
+      { env: deps.env || process.env, fetch: deps.fetch },
+    );
+  } catch (err) {
+    console.error('free card email failed', err?.message || 'error');
   }
 
   const token = createCardGrant({ cardId: signup.cardId, secret });

@@ -12,11 +12,13 @@ import {
   defaultFormat,
   fileForCard,
   formatOrder,
+  normalizeSource,
   paperForCountry,
   regionPayload,
   validateSignup,
   verifyCardGrant,
 } from '../../lib/free-cards.mjs';
+import { resendConfigured, sendCardEmail } from '../../lib/resend.mjs';
 import freeCards from '../../api/free-cards.js';
 import cardFile from '../../api/card-file.js';
 
@@ -46,12 +48,14 @@ function mockReq({ method = 'GET', url = '/api/free-cards/', headers = {}, body 
 }
 
 describe('free cards', () => {
-  it('defaults A4 for the UK, Letter for the US, and US Letter first on the bachelor card', () => {
+  it('defaults US Letter for the US and unknown visitors, A4 for the UK, bachelor card first for US', () => {
     assert.equal(paperForCountry('GB'), 'a4');
-    assert.equal(paperForCountry(''), 'a4');
+    assert.equal(paperForCountry(''), 'letter');
     assert.equal(paperForCountry('US'), 'letter');
+    assert.equal(paperForCountry('FR'), 'letter');
     assert.equal(defaultFormat('speech', 'GB'), 'a4');
     assert.equal(defaultFormat('speech', 'US'), 'letter');
+    assert.equal(defaultFormat('speech', ''), 'letter');
     assert.equal(defaultFormat('bachelor', 'GB'), 'letter');
     assert.equal(defaultFormat('bachelor', 'US'), 'letter');
     assert.deepEqual(formatOrder('bachelor', 'GB'), ['letter', 'phone', 'a4']);
@@ -59,9 +63,13 @@ describe('free cards', () => {
     assert.deepEqual(formatOrder('stag', 'US'), ['letter', 'a4', 'phone']);
     assert.deepEqual(cardOrder('GB'), ['speech', 'duties', 'stag', 'bachelor']);
     assert.deepEqual(cardOrder('US'), ['speech', 'duties', 'bachelor', 'stag']);
+    assert.deepEqual(cardOrder(''), ['speech', 'duties', 'bachelor', 'stag']);
     const us = regionPayload('US');
     assert.equal(us.cards[2].id, 'bachelor');
     assert.equal(us.cards[2].defaultFormat, 'letter');
+    const unknown = regionPayload('');
+    assert.equal(unknown.paper, 'letter');
+    assert.equal(unknown.order[2], 'bachelor');
   });
 
   it('points every card at the committed A4, Letter and Phone PDFs', () => {
@@ -97,6 +105,8 @@ describe('free cards', () => {
     assert.equal(emailOnly.ok, true);
     assert.equal(emailOnly.consent, false);
     assert.equal(emailOnly.format, 'a4');
+    assert.equal(validateSignup({ email: 'a@b.co', card: 'speech' }, '').format, 'letter');
+    assert.equal(validateSignup({ email: 'a@b.co', card: 'speech' }, 'US').format, 'letter');
     assert.equal(validateSignup({ email: 'a@b.co', card: 'speech', consent: '' }, 'GB').consent, false);
     assert.equal(validateSignup({ email: 'nope', card: 'speech', consent: 'yes' }, 'GB').code, 'bad_email');
     assert.equal(validateSignup({ email: 'a@b.co', card: 'nope', consent: 'yes' }, 'GB').code, 'bad_card');
@@ -147,6 +157,7 @@ describe('free cards', () => {
     assert.equal(stored[0].body.email, 'qa@bestmanbackup.com');
     assert.equal(stored[0].body.consent, true);
     assert.equal(stored[0].body.consentText, CONSENT_TEXT);
+    assert.equal(stored[0].body.source, '/cards/');
     assert.equal(verifyDownloadToken(decodeURIComponent(res.headers['set-cookie'].split('=')[1].split(';')[0]), SECRET).ok, false);
     const grant = decodeURIComponent(res.headers['set-cookie'].split('=')[1].split(';')[0]);
     assert.equal(verifyCardGrant(grant, SECRET).cardId, 'duties');
@@ -210,5 +221,48 @@ describe('free cards', () => {
       { secret: SECRET },
     );
     assert.equal(other.statusCode, 302);
+  });
+
+  it('records the caller source and still downloads when Resend is unset', async () => {
+    assert.equal(normalizeSource('/guides/how-to-write-a-best-man-speech/'), '/guides/how-to-write-a-best-man-speech/');
+    assert.equal(normalizeSource('/free/'), '/free/');
+    assert.equal(normalizeSource('https://evil.example/steal'), '/cards/');
+    assert.equal(resendConfigured({}), false);
+
+    const stored = [];
+    const emailed = [];
+    const req = mockReq({
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        host: 'bestmanbackup.com',
+        origin: 'https://bestmanbackup.com',
+      },
+      body: JSON.stringify({
+        email: 'guide@bestmanbackup.com',
+        card: 'speech',
+        format: 'letter',
+        source: '/guides/how-to-write-a-best-man-speech/',
+        company: '',
+      }),
+    });
+    const res = mockRes();
+    await freeCards(req, res, {
+      secret: SECRET,
+      env: {},
+      putBlob: async (pathname, body) => {
+        stored.push(JSON.parse(body));
+        return { pathname };
+      },
+      sendCardEmail: async (record, deps) => {
+        emailed.push({ record, configured: resendConfigured(deps.env) });
+        return sendCardEmail(record, deps);
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(JSON.parse(res.body.toString()).downloadUrl, '/cards/speech-letter.pdf');
+    assert.equal(stored[0].source, '/guides/how-to-write-a-best-man-speech/');
+    assert.equal(emailed[0].configured, false);
   });
 });

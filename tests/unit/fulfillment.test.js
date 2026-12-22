@@ -120,6 +120,16 @@ describe('sessionMatchesKit', () => {
     assert.equal(result.code, 'wrong_kit');
   });
 
+  it('still accepts GBP checkout amounts used by the existing Payment Links', () => {
+    const result = sessionMatchesKit(
+      session({ priceId: KITS.speech.priceIdTest, amount_total: 1499 }),
+      'speech'
+    );
+    assert.equal(result.ok, true);
+    assert.equal(KITS.speech.currency, 'gbp');
+    assert.equal(KITS.speech.currencyUSD, 'usd');
+  });
+
   it('rejects a test session that carries a live price id', () => {
     const result = sessionMatchesKit(
       session({
